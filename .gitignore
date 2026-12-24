@@ -40,3 +40,6 @@ next-env.d.ts
 .env.prod
 .env.*
 !.env.example
+
+# uploaded images in dev (IMAGE_DIR)
+/data/

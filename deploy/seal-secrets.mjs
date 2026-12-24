@@ -12,9 +12,6 @@ const KEYS = [
   "AUTH_GOOGLE_SECRET",
   "AUTH_GITHUB_ID",
   "AUTH_GITHUB_SECRET",
-  "GOOGLE_CLIENT_EMAIL",
-  "GOOGLE_PRIVATE_KEY",
-  "GOOGLE_DRIVE_FOLDER_ID",
 ];
 
 function parseEnv(text) {
@@ -49,11 +46,6 @@ const env = parseEnv(readFileSync(".env.prod", "utf8"));
 const missing = KEYS.filter((k) => !env[k]);
 const present = KEYS.filter((k) => env[k]);
 if (missing.length) console.log("Missing from .env.prod (add later with --merge-into):", missing.join(", "));
-
-const key = env.GOOGLE_PRIVATE_KEY ?? "";
-if (key && !(key.includes("BEGIN PRIVATE KEY") && key.includes("\n"))) {
-  throw new Error("GOOGLE_PRIVATE_KEY did not parse as a multi-line PEM");
-}
 
 const secret = {
   apiVersion: "v1",

@@ -6,3 +6,4 @@ docs
 deploy
 *.md
 tsconfig.tsbuildinfo
+data

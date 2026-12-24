@@ -1,0 +1,12 @@
+# Blog images (me ADR 0002): the only live copy, not a cache. Deleting this claim deletes the files.
+# local-path puts it in /var/lib/rancher/k3s/storage, which backup-hub's nightly `volumes` plan backs up.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: me-images
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

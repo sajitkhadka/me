@@ -32,9 +32,13 @@ Names only. Put values in `.env` (gitignored), never in git.
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub login |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google login |
 | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_API_BASE_URL` | Absolute URLs and metadata base |
-| `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_DRIVE_FOLDER_ID` | Image storage in Google Drive |
+| `IMAGE_DIR` | Folder that holds blog images (default `data/images`; `/data/images` on the cluster) |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Umami analytics (build time; optional) |
 | `TIPTAP_PRO_TOKEN` | Install-time only, for the Tiptap Pro registry |
+
+## Images
+
+Blog images are files on a volume on the home server, backed up nightly. See [`docs/images.md`](docs/images.md).
 
 ## Stack
 

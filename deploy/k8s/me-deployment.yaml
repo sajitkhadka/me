@@ -14,6 +14,9 @@ spec:
       labels:
         app: me
     spec:
+      # Lets the non-root node user (1000) write the images volume.
+      securityContext:
+        fsGroup: 1000
       # Brings the database schema up to date before the app starts. Same image as the app, so the
       # release workflow's image-line sed updates both. It never passes --accept-data-loss: a change
       # that would drop data fails here, the rollout stops, and the old pod keeps serving.
@@ -43,6 +46,12 @@ spec:
         # Created in ticket 0024 as a sealed secret. Apply that before this Deployment.
         - secretRef:
             name: me-secrets
+        env:
+        - name: IMAGE_DIR
+          value: /data/images
+        volumeMounts:
+        - name: images
+          mountPath: /data/images
         readinessProbe:
           httpGet:
             path: /api/health
@@ -64,5 +73,9 @@ spec:
           requests:
             cpu: "0.1"
             memory: "192Mi"
+      volumes:
+      - name: images
+        persistentVolumeClaim:
+          claimName: me-images
       imagePullSecrets:
       - name: regcred

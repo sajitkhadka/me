@@ -25,8 +25,10 @@ There are no tests. Check changes with `npx tsc --noEmit` and `npm run lint`.
 - `config/resume.ts` is validated with zod at load, so a wrong shape fails the build.
 - **Tiptap Pro.** The editor imports `@tiptap-pro/*` packages. `.npmrc` reads `TIPTAP_PRO_TOKEN`;
   without it `npm install` and `npm run build` fail. Never put the token value in a file.
-- **Images** are stored in Google Drive and served through `/api/image/[fileName]`. Uploads go through
-  `/api/image/create`.
+- **Images** are plain files in `IMAGE_DIR` (`lib/image-store.ts`), named by id with no extension, served through
+  `/api/image/[fileName]` and uploaded through `/api/image/create`. On the cluster that is the `me-images` PVC, the
+  only copy apart from backup-hub's nightly `volumes` plan. Old ids are Google Drive file ids and posts link to them,
+  so never rename the files. See `docs/images.md` (how it works, copy, restore).
 - **Env vars.** `.env` is gitignored. `NEXT_PUBLIC_*` values are baked in at build time.
 - The sitemap date for repo-owned pages (`siteRefreshed` in `app/sitemap.ts`) is a constant; bump it
   when those pages change.

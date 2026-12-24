@@ -1,62 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { google } from 'googleapis';
-import { JWT } from 'google-auth-library';
+import { detectImageType, readImage } from '@/lib/image-store';
 
-const getExtensionFromContentType = (contentType: string | undefined): string => {
-    if (!contentType) return 'bin';
-    const typeMap: { [key: string]: string } = {
-        'image/png': 'png',
-        'image/jpeg': 'jpg',
-        'image/gif': 'gif',
-        'image/bmp': 'bmp',
-        'image/tiff': 'tiff',
-        'image/webp': 'webp',
-        'image/svg+xml': 'svg',
-        'application/pdf': 'pdf',
-        'text/plain': 'txt',
-        'application/json': 'json',
-    };
-    return typeMap[contentType] || 'bin';
-};
+const NO_STORE = { 'Cache-Control': 'no-store' };
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ fileName: string }> }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ fileName: string }> }) {
     const { fileName } = await params;
-    if (!fileName || typeof fileName !== 'string') {
-        return NextResponse.json({ error: 'File ID is required' }, { status: 400 });
-    }
-
     try {
-        const auth = new JWT({
-            email: process.env.GOOGLE_CLIENT_EMAIL,
-            key: process.env.GOOGLE_PRIVATE_KEY,
-            scopes: ['https://www.googleapis.com/auth/drive.readonly'],
-        });
+        const data = await readImage(fileName);
+        const type = data && detectImageType(data);
+        if (!data || !type) {
+            return NextResponse.json({ error: 'Image not found' }, { status: 404, headers: NO_STORE });
+        }
 
-        const drive = google.drive({ version: 'v3', auth });
-
-        const response = await drive.files.get({
-            fileId: fileName,
-            alt: 'media',
-        }, { responseType: 'arraybuffer' });
-
-        const fileContent = response.data as ArrayBuffer;
-        const contentType = response.headers['content-type'];
-        const fileExtension = getExtensionFromContentType(contentType);
-
-        const buffer = Buffer.from(fileContent);
-        const nextResponse = new NextResponse(buffer, {
-            status: 200,
+        return new NextResponse(new Uint8Array(data), {
             headers: {
-                'Content-Type': contentType || 'application/octet-stream',
-                'Content-Disposition': `inline; filename="${fileName}.${fileExtension}"`,
-                // 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=600',
-                'Cache-Control': 'public, max-age=31536000, immutable'
+                'Content-Type': type.contentType,
+                'Content-Disposition': `inline; filename="${fileName}.${type.extension}"`,
+                'X-Content-Type-Options': 'nosniff',
+                // An id never changes its content.
+                'Cache-Control': 'public, max-age=31536000, immutable',
             },
         });
-
-        return nextResponse;
     } catch (error) {
         console.error('Error reading file:', error);
-        return NextResponse.json({ error: 'Error reading file' }, { status: 500 });
+        return NextResponse.json({ error: 'Error reading file' }, { status: 500, headers: NO_STORE });
     }
 }
