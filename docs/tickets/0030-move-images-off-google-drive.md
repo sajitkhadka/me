@@ -30,8 +30,17 @@ From the production database on 2026-12-24. Each file must be stored under exact
 ## Steps
 
 - [x] Store and serve images from `IMAGE_DIR`
-- [ ] Push the volume and mount to `k8s-config` (before the tag: the new image needs the mount)
-- [ ] Copy the recovered files into the volume: `kubectl -n me cp <file> <pod>:/data/images/<id> -c me`
-- [ ] Tag a release, then check every image and one editor upload
-- [ ] The next day, confirm the files are in the Backrest `volumes` snapshot and restore one
+- [x] Push the volume and mount to `k8s-config` (before the tag: the new image needs the mount)
+- [x] Copy the replacement images into the volume (see [images.md](../images.md))
+- [x] Remove the two lost photos from post 6
+- [x] Release `v1.4.0` and check every page and image on the live site
+- [ ] Upload one image from the editor while logged in
+- [ ] From 2026-12-25, confirm the files are in the Backrest `volumes` snapshot and restore one
 - [ ] Reseal `me-secrets` without the `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_DRIVE_FOLDER_ID` keys
+
+## Outcome (2026-12-24)
+
+The originals could not be recovered. The five covers were redrawn and the avatar is `sajit.jpg`, all under the original
+ids, so no links changed. `1fQ3Dt6X...` and `1r-P10xl...` were removed from post 6 (content and `Image` rows); a copy
+of the post from before that is in `data/backups/post-6-before-2026-12-24.json` on the PC (gitignored). The two
+abandoned uploads were not replaced.
