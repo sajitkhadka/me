@@ -36,7 +36,7 @@ From the production database on 2026-12-24. Each file must be stored under exact
 - [x] Release `v1.4.0` and check every page and image on the live site
 - [ ] Upload one image from the editor while logged in
 - [ ] From 2026-12-25, confirm the files are in the Backrest `volumes` snapshot and restore one
-- [ ] Reseal `me-secrets` without the `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_DRIVE_FOLDER_ID` keys
+- [x] Reseal `me-secrets` without the `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_DRIVE_FOLDER_ID` keys
 
 ## Outcome (2026-12-24)
 
