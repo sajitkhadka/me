@@ -1,6 +1,6 @@
 # 0030 — Move blog images from Google Drive to the home server
 
-**Status:** in-progress
+**Status:** done
 **Type:** infra
 **Created:** 2026-12-24
 **Related:** [ADR 0002](../adr/0002-images-on-a-cluster-volume.md)
@@ -34,8 +34,8 @@ From the production database on 2026-12-24. Each file must be stored under exact
 - [x] Copy the replacement images into the volume (see [images.md](../images.md))
 - [x] Remove the two lost photos from post 6
 - [x] Release `v1.4.0` and check every page and image on the live site
-- [ ] Upload one image from the editor while logged in
-- [ ] From 2026-12-25, confirm the files are in the Backrest `volumes` snapshot and restore one
+- [x] Upload one image from the editor while logged in (test file removed afterwards)
+- [x] From 2026-12-25, confirm the files are in the Backrest `volumes` snapshot and restore one
 - [x] Reseal `me-secrets` without the `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_DRIVE_FOLDER_ID` keys
 
 ## Outcome (2026-12-24)
@@ -44,3 +44,5 @@ The originals could not be recovered. The five covers were redrawn and the avata
 ids, so no links changed. `1fQ3Dt6X...` and `1r-P10xl...` were removed from post 6 (content and `Image` rows); a copy
 of the post from before that is in `data/backups/post-6-before-2026-12-24.json` on the PC (gitignored). The two
 abandoned uploads were not replaced.
+
+Snapshot `cbea579a` (2026-12-25 04:20 UTC) was checked: all six images read back out of it match the originals.
