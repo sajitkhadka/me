@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 RUN apk add --no-cache openssl libc6-compat
 WORKDIR /app
 
@@ -24,7 +24,7 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
 # Type-check and page collection exceed the default Node heap.
 RUN NODE_OPTIONS=--max-old-space-size=4096 npm run build
 
-FROM node:20-alpine
+FROM node:24-alpine
 RUN apk add --no-cache openssl libc6-compat
 WORKDIR /app
 ENV NODE_ENV=production \

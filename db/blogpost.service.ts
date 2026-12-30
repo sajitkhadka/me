@@ -142,12 +142,14 @@ class BlogPostService {
 
   async addReaction(blogPostId: number) {
     return prisma.blogPost.update({
-      where: { id: blogPostId },
+      // Anyone can call this, so it must not touch drafts or return the post itself.
+      where: { id: blogPostId, published: true },
       data: {
         reaction: {
           increment: 1,
         },
       },
+      select: { reaction: true },
     });
   }
 
@@ -224,6 +226,8 @@ class BlogPostService {
     return prisma.blogPost.findFirst({
       where: {
         typeId,
+        // Site pages such as the privacy policy: never one written by another account.
+        author: { role: 'admin' },
       },
       include: {
         author: true,

@@ -2,8 +2,11 @@ import prisma from "@/lib/prisma";
 import { Comment, User } from "@prisma/client";
 import { Pagination } from "./types";
 
+// Comments are sent to every visitor's browser, so never include the whole User row: it has the email address.
+export const publicUser = { select: { id: true, name: true, username: true, image: true } } as const;
+
 export type IComment = Comment & {
-  user: User | null,
+  user: Pick<User, "id" | "name" | "username" | "image"> | null,
   _count: {
     replies: number;
   }
@@ -24,7 +27,7 @@ class CommentService {
         parentCommentId
       },
       include: {
-        user: true,
+        user: publicUser,
         _count: {
           select: {
             replies: true,
@@ -41,7 +44,7 @@ class CommentService {
         parentCommentId: null
       },
       include: {
-        user: true,
+        user: publicUser,
         _count: {
           select: {
             replies: true,
@@ -62,7 +65,7 @@ class CommentService {
         parentCommentId: commentId
       },
       include: {
-        user: true,
+        user: publicUser,
         _count: {
           select: {
             replies: true,

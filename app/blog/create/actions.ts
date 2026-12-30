@@ -36,12 +36,20 @@ export async function fetchTags() {
 }
 
 
-export async function createBlogPost(data: IPostData, uploadedImages: ImageType[]) {
+// Sign-in is open to anyone with a Google or GitHub account and post HTML is rendered as is, so writing a post is
+// admin-only. The author comes from the session, never from the request.
+async function requireAdminId() {
+    const session = await auth();
+    if (!session?.user?.id || session.user.role !== 'admin') {
+        throw new Error('Only the admin can write blog posts');
+    }
+    return session.user.id;
+}
+
+export async function createBlogPost(input: IPostData, uploadedImages: ImageType[]) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            throw new Error('Please login to create a blog post');
-        }
+        const { title, summary, content, tags, coverImage, typeId } = input;
+        const data: IPostData = { title, summary, content, tags, coverImage, typeId, authorId: await requireAdminId() };
         //for all uploaded images delete the record from pendingImages and add it to images
         const post = await prisma.$transaction(async () => {
             const pendingImages = uploadedImages.map((image) => image.imageId)
@@ -65,10 +73,7 @@ export async function createBlogPost(data: IPostData, uploadedImages: ImageType[
 
 export async function updateBlogPost(post: BlogPostWithTagComments, data: IPostData, uploadedImages: ImageType[]) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            throw new Error('Please login to update a blog post');
-        }
+        await requireAdminId();
         const newPost = await prisma.$transaction(async () => {
             const pendingImages = uploadedImages.map((image) => image.imageId)
             if (!data.coverImage?.imageId && (uploadedImages.length > 0 || post.images.length > 0)) {
